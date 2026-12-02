@@ -1,12 +1,107 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Michelle Test</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Michelle's Token Hunt</title>
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    background: #541331;
+    font-family: Arial, Helvetica, sans-serif;
+    color: white;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.game-shell {
+    width: min(1000px, 95vw);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 30px;
+}
+
+#score {
+    background: #fff5d5;
+    color: #541331;
+    border: 3px solid #e4b635;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-weight: bold;
+}
+
+canvas {
+    width: 100%;
+    display: block;
+    background: #8bd8f7;
+    border: 5px solid #e4b635;
+    border-radius: 15px;
+}
+
+.controls {
+    text-align: center;
+    padding-top: 14px;
+    color: #ffe39c;
+}
+
+.key {
+    display: inline-block;
+    background: white;
+    color: #541331;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-weight: bold;
+    margin: 0 3px;
+}
+</style>
 </head>
-<body style="background:#50132f;color:white;font-family:Arial;text-align:center;padding-top:100px;">
-  <h1>Michelle's Token Hunt</h1>
-  <p>If you can see this, GitHub Pages is working properly.</p>
-  <button style="padding:15px 25px;font-size:18px;">Test button</button>
-</body>
-</html>
+
+<body>
+
+<div class="game-shell">
+
+    <div class="header">
+        <h1>✨ Michelle's Token Hunt ✨</h1>
+        <div id="score">Tokens: 0 / 10</div>
+    </div>
+
+    <canvas id="game" width="1000" height="520"></canvas>
+
+    <div class="controls">
+        <span class="key">←</span>
+        <span class="key">→</span>
+        Move
+        &nbsp;&nbsp;&nbsp;
+
+        <span class="key">SPACE</span>
+        Jump
+        &nbsp;&nbsp;&nbsp;
+
+        <span class="key">R</span>
+        Restart
+    </div>
+
+</div>
+
+
+<script>
+
+var canvas = document.getElementById("game");
+var ctx =
