@@ -3,105 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Michelle's Token Hunt</title>
-
 <style>
-html, body {
-    margin: 0;
-    padding: 0;
-    background: #541331;
-    font-family: Arial, Helvetica, sans-serif;
-    color: white;
-}
-
-body {
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.game-shell {
-    width: min(1000px, 95vw);
-}
-
-.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-}
-
-h1 {
-    margin: 0;
-    font-size: 30px;
-}
-
-#score {
-    background: #fff5d5;
-    color: #541331;
-    border: 3px solid #e4b635;
-    border-radius: 12px;
-    padding: 10px 16px;
-    font-weight: bold;
-}
-
-canvas {
-    width: 100%;
-    display: block;
-    background: #8bd8f7;
-    border: 5px solid #e4b635;
-    border-radius: 15px;
-}
-
-.controls {
-    text-align: center;
-    padding-top: 14px;
-    color: #ffe39c;
-}
-
-.key {
-    display: inline-block;
-    background: white;
-    color: #541331;
-    padding: 5px 9px;
-    border-radius: 6px;
-    font-weight: bold;
-    margin: 0 3px;
-}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#541331;font-family:Arial,sans-serif;color:#fff}body{min-height:100vh;display:flex;align-items:center;justify-content:center}.shell{width:min(1000px,95vw)}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}h1{margin:0;font-size:30px}.score{background:#fff5d5;color:#541331;border:3px solid #e4b635;border-radius:12px;padding:10px 16px;font-weight:700}canvas{display:block;width:100%;background:#8bd8f7;border:5px solid #e4b635;border-radius:15px}.controls{text-align:center;color:#ffe39c;padding-top:14px}.key{display:inline-block;background:#fff;color:#541331;padding:5px 9px;border-radius:6px;font-weight:700;margin:0 3px}
 </style>
 </head>
-
 <body>
-
-<div class="game-shell">
-
-    <div class="header">
-        <h1>✨ Michelle's Token Hunt ✨</h1>
-        <div id="score">Tokens: 0 / 10</div>
-    </div>
-
-    <canvas id="game" width="1000" height="520"></canvas>
-
-    <div class="controls">
-        <span class="key">←</span>
-        <span class="key">→</span>
-        Move
-        &nbsp;&nbsp;&nbsp;
-
-        <span class="key">SPACE</span>
-        Jump
-        &nbsp;&nbsp;&nbsp;
-
-        <span class="key">R</span>
-        Restart
-    </div>
-
+<div class="shell">
+ <div class="top"><h1>✨ Michelle's Token Hunt ✨</h1><div class="score" id="score">Tokens: 0 / 10</div></div>
+ <canvas id="game" width="1000" height="520"></canvas>
+ <div class="controls"><span class="key">←</span><span class="key">→</span> Move &nbsp;&nbsp; <span class="key">SPACE</span> Jump &nbsp;&nbsp; <span class="key">R</span> Restart</div>
 </div>
-
-
 <script>
-
-var canvas = document.getElementById("game");
-var ctx =
+(function(){
+var canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),score=document.getElementById('score');
+var started=false,won=false,camera=0,count=0,left=false,right=false,world=2600;
+var p={x:80,y:370,w:34,h:58,vx:0,vy:0,ground:false};
+var plats=[{x:0,y:440,w:420,h:80},{x:490,y:440,w:370,h:80},{x:930,y:440,w:430,h:80},{x:1430,y:440,w:360,h:80},{x:1860,y:440,w:740,h:80},{x:240,y:345,w:120,h:18},{x:560,y:330,w:130,h:18},{x:750,y:255,w:130,h:18},{x:1030,y:335,w:130,h:18},{x:1230,y:255,w:130,h:18},{x:1500,y:330,w:140,h:18},{x:1710,y:255,w:120,h:18},{x:1990,y:330,w:140,h:18},{x:2220,y:255,w:130,h:18}];
+var spots=[[290,300],[620,285],[815,210],[1090,290],[1295,210],[1570,285],[1770,210],[2060,285],[2285,210],[2480,395]],tokens=[];
+function reset(){p.x=80;p.y=370;p.vx=0;p.vy=0;camera=0;count=0;won=false;tokens=[];for(var i=0;i<spots.length;i++)tokens.push({x:spots[i][0],y:spots[i][1],taken:false});score.textContent='Tokens: '+count+' / 10';}
+function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+document.addEventListener('keydown',function(e){if(e.code==='ArrowLeft'){left=true;e.preventDefault()}if(e.code==='ArrowRight'){right=true;e.preventDefault()}if(e.code==='Space'){e.preventDefault();if(!started){started=true}else if(p.ground){p.vy=-14;p.ground=false}}if(e.code==='KeyR'){reset();started=true}});
+document.addEventListener('keyup',function(e){if(e.code==='ArrowLeft')left=false;if(e.code==='ArrowRight')right=false});
+function update(){if(!started||won)return;if(left)p.vx=-5;else if(right)p.vx=5;else p.vx*=.75;p.vy+=.7;p.x+=p.vx;if(p.x<0)p.x=0;if(p.x>world-p.w)p.x=world-p.w;var old=p.y+p.h;p.y+=p.vy;p.ground=false;for(var i=0;i<plats.length;i++){var q=plats[i];if(hit(p,q)&&p.vy>=0&&old<=q.y+8){p.y=q.y-p.h;p.vy=0;p.ground=true}}if(p.y>620){p.x=Math.max(30,p.x-180);p.y=260;p.vy=0}for(var j=0;j<tokens.length;j++){var t=tokens[j];if(!t.taken){var dx=p.x+p.w/2-t.x,dy=p.y+p.h/2-t.y;if(Math.sqrt(dx*dx+dy*dy)<36){t.taken=true;count++;score.textContent='Tokens: '+count+' / 10'}}}if(p.x>2470&&count===10)won=true;var target=p.x-350;camera+=(target-camera)*.08;camera=Math.max(0,Math.min(world-canvas.width,camera));}
+function cloud(x,y){ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(x,y,25,0,Math.PI*2);ctx.arc(x+30,y-12,34,0,Math.PI*2);ctx.arc(x+65,y,25,0,Math.PI*2);ctx.fill()}
+function bg(){var g=ctx.createLinearGradient(0,0,0,520);g.addColorStop(0,'#79d3f7');g.addColorStop(1,'#eafaff');ctx.fillStyle=g;ctx.fillRect(0,0,1000,520);ctx.fillStyle='#ffda58';ctx.beginPath();ctx.arc(850,75,42,0,Math.PI*2);ctx.fill();cloud(120,100);cloud(450,130);cloud(690,85);ctx.fillStyle='#99cb70';ctx.beginPath();ctx.moveTo(0,440);ctx.quadraticCurveTo(120,300,250,440);ctx.quadraticCurveTo(390,285,530,440);ctx.quadraticCurveTo(670,310,820,440);ctx.quadraticCurveTo(920,335,1000,440);ctx.lineTo(1000,520);ctx.lineTo(0,520);ctx.fill()}
+function platform(q){var x=q.x-camera;ctx.fillStyle='#70442d';ctx.fillRect(x,q.y,q.w,q.h);ctx.fillStyle='#3e9d48';ctx.fillRect(x,q.y,q.w,12);ctx.fillStyle='#70d061';ctx.fillRect(x,q.y,q.w,5)}
+function token(t){if(t.taken)return;var x=t.x-camera;ctx.fillStyle='#d99b10';ctx.beginPath();ctx.arc(x,t.y,17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffdf4d';ctx.beginPath();ctx.arc(x,t.y,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#93630b';ctx.font='bold 15px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('★',x,t.y+1)}
+function michelle(){var x=p.x-camera,y=p.y;ctx.fillStyle='#e0b139';ctx.beginPath();ctx.arc(x+16,y+16,16,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f0c84c';ctx.beginPath();ctx.arc(x+3,y+18,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#272738';ctx.fillRect(x+7,y+40,7,16);ctx.fillRect(x+21,y+40,7,16);ctx.fillStyle='#fff';ctx.fillRect(x+4,y+54,12,5);ctx.fillRect(x+20,y+54,12,5);ctx.fillStyle='#731d42';ctx.fillRect(x+5,y+24,25,24);ctx.fillStyle='#f2bf98';ctx.beginPath();ctx.arc(x+19,y+15,12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f2cb4b';ctx.beginPath();ctx.arc(x+16,y+8,11,Math.PI,Math.PI*2);ctx.fill();ctx.fillStyle='#333';ctx.beginPath();ctx.arc(x+24,y+15,2,0,Math.PI*2);ctx.fill()}
+function flag(){var x=2520-camera;ctx.strokeStyle='#eee';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(x,440);ctx.lineTo(x,290);ctx.stroke();ctx.fillStyle='#711b41';ctx.beginPath();ctx.moveTo(x+3,295);ctx.lineTo(x+78,320);ctx.lineTo(x+3,348);ctx.closePath();ctx.fill();ctx.fillStyle='#ffda52';ctx.font='bold 20px Arial';ctx.fillText('★',x+27,327)}
+function start(){ctx.fillStyle='#541331';ctx.fillRect(0,0,1000,520);ctx.textAlign='center';ctx.fillStyle='#ffd657';ctx.font='bold 52px Arial';ctx.fillText("MICHELLE'S TOKEN HUNT",500,150);ctx.fillStyle='#fff';ctx.font='24px Arial';ctx.fillText('Help Michelle collect all 10 golden tokens!',500,215);ctx.fillStyle='#ffe4a0';ctx.font='20px Arial';ctx.fillText('Use the arrow keys to move and SPACE to jump',500,265);ctx.fillStyle='#fff';ctx.fillRect(350,315,300,66);ctx.fillStyle='#541331';ctx.font='bold 22px Arial';ctx.fillText('PRESS SPACE TO START',500,356)}
+function victory(){ctx.fillStyle='#541331';ctx.fillRect(0,0,1000,520);ctx.textAlign='center';ctx.fillStyle='#ffd657';ctx.font='bold 52px Arial';ctx.fillText('TOKEN CHAMPION!',500,175);ctx.fillStyle='#fff';ctx.font='26px Arial';ctx.fillText('All 10 golden tokens collected!',500,240);ctx.fillStyle='#ffe29b';ctx.font='21px Arial';ctx.fillText('Michelle made it!',500,290);ctx.fillStyle='#fff';ctx.font='bold 20px Arial';ctx.fillText('Press R to play again',500,350)}
+function draw(){if(!started){start();return}if(won){victory();return}bg();for(var i=0;i<plats.length;i++)platform(plats[i]);for(var j=0;j<tokens.length;j++)token(tokens[j]);flag();michelle();if(p.x>2400&&count<10){ctx.fillStyle='#541331';ctx.fillRect(290,20,420,50);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 18px Arial';ctx.fillText('You still need '+(10-count)+' golden tokens!',500,52)}}
+function loop(){update();draw();window.requestAnimationFrame(loop)}
+reset();loop();
+})();
+</script>
+</body>
+</html>
